@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Faculty Dashboard{% endblock %}
+
+{% block content %}
+<section class="card">
+    <span class="status-pill">Faculty Only</span>
+    <h1 class="page-title">Attendance Dashboard</h1>
+    <p class="subtitle">
+        Only authenticated faculty can access this dashboard. Use it to review
+        student attendance, see daily statistics, and manage records securely.
+    </p>
+
+    <form method="get" action="{{ url_for('dashboard') }}">
+        <div class="form-grid">
+            <div class="field">
+                <label for="name">Filter by Student Name</label>
+                <input type="text" id="name" name="name" value="{{ name_filter }}" placeholder="Search by student name">
+            </div>
+        </div>
+        <div class="action-row">
+            <button type="submit">Search</button>
+            <a class="button" href="{{ url_for('register') }}">Register Student</a>
+        </div>
+    </form>
+</section>
+
+<section class="summary-grid">
+    <article class="summary-card">
+        <span class="summary-label">Total Students</span>
+        <strong class="summary-value">{{ summary.total_students }}</strong>
+    </article>
+    <article class="summary-card">
+        <span class="summary-label">Total Entries Today</span>
+        <strong class="summary-value">{{ summary.total_entries }}</strong>
+    </article>
+    <article class="summary-card">
+        <span class="summary-label">Total Exits Today</span>
+        <strong class="summary-value">{{ summary.total_exits }}</strong>
+    </article>
+</section>
+
+<section class="card">
+    <h2 style="margin-top: 0;">Attendance Records</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Student Name</th>
+                    <th>Class</th>
+                    <th>Roll Number</th>
+                    <th>Date</th>
+                    <th>IN Time</th>
+                    <th>OUT Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in attendance_records %}
+                <tr>
+                    <td>{{ record.name }}</td>
+                    <td>{{ record.class_name or "" }}</td>
+                    <td>{{ record.roll_number or "" }}</td>
+                    <td>{{ record.date }}</td>
+                    <td>{{ record.in_time or "" }}</td>
+                    <td>{{ record.out_time or "" }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6">No attendance records found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Camera | Face Recognition Gate Pass System{% endblock %}
+
+{% block content %}
+<section class="card media-card">
+    <span class="status-pill pending">Live Capture</span>
+    <h1 class="page-title">Camera Recognition</h1>
+    <p class="subtitle">
+        Capture a face image from the browser. If the student face matches the
+        registered photo, the gatepass is approved automatically and the entry
+        or exit is saved to the database.
+    </p>
+
+    <video id="camera-video" autoplay playsinline></video>
+
+    <div class="action-row">
+        <button id="capture-button" type="button">Capture Face</button>
+    </div>
+
+    <div class="card" style="padding: 18px;">
+        <strong>Recognition Status</strong>
+        <p class="muted" id="result-message" style="margin-top: 8px;">Camera is starting...</p>
+    </div>
+
+    <div class="card" id="student-info-card" style="display: none; padding: 18px;">
+        <strong>Student Information</strong>
+        <p class="muted" id="student-name" style="margin-top: 10px;"></p>
+        <p class="muted" id="student-class"></p>
+        <p class="muted" id="student-roll"></p>
+        <p class="muted" id="student-dob"></p>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const videoElement = document.getElementById("camera-video");
+    const captureButton = document.getElementById("capture-button");
+    const resultMessage = document.getElementById("result-message");
+    const canvasElement = document.createElement("canvas");
+    const studentInfoCard = document.getElementById("student-info-card");
+    const studentName = document.getElementById("student-name");
+    const studentClass = document.getElementById("student-class");
+    const studentRoll = document.getElementById("student-roll");
+    const studentDob = document.getElementById("student-dob");
+
+    async function startCamera() {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            videoElement.srcObject = stream;
+            resultMessage.textContent = "Camera ready. Capture a face when you are in frame.";
+        } catch (error) {
+            resultMessage.textContent = "Unable to access camera.";
+        }
+    }
+
+    async function captureImage() {
+        if (!videoElement.videoWidth || !videoElement.videoHeight) {
+            resultMessage.textContent = "Camera is not ready yet.";
+            return;
+        }
+
+        canvasElement.width = videoElement.videoWidth;
+        canvasElement.height = videoElement.videoHeight;
+
+        const context = canvasElement.getContext("2d");
+        context.drawImage(videoElement, 0, 0, canvasElement.width, canvasElement.height);
+
+        const imageData = canvasElement.toDataURL("image/jpeg");
+        resultMessage.textContent = "Processing face and sending request...";
+
+        try {
+            const response = await fetch("/recognize", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ image: imageData })
+            });
+
+            const result = await response.json();
+
+            if (result.status === "success" && result.student) {
+                resultMessage.textContent = result.message;
+                studentName.textContent = "Name: " + result.student.name;
+                studentClass.textContent = "Class: " + result.student.class_name;
+                studentRoll.textContent = "Roll Number: " + result.student.roll_number;
+                studentDob.textContent = "Date of Birth: " + result.student.date_of_birth;
+                studentInfoCard.style.display = "block";
+                return;
+            }
+
+            studentInfoCard.style.display = "none";
+            resultMessage.textContent = result.message;
+        } catch (error) {
+            studentInfoCard.style.display = "none";
+            resultMessage.textContent = "Recognition failed.";
+        }
+    }
+
+    captureButton.addEventListener("click", captureImage);
+    startCamera();
+</script>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Faculty Login{% endblock %}
+
+{% block content %}
+<section class="card" style="max-width: 560px; margin: 0 auto;">
+    <span class="status-pill">Faculty Access</span>
+    <h1 class="page-title">Faculty Login</h1>
+    <p class="subtitle">
+        The dashboard is restricted to authenticated faculty. Faculty users can
+        review attendance and also register students after login.
+    </p>
+
+    <form method="post">
+        <div class="field">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required>
+        </div>
+        <div class="field">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+        </div>
+        <div class="action-row">
+            <button type="submit">Login as Faculty</button>
+        </div>
+    </form>
+
+    <p class="muted">
+        Default faculty login: <strong>faculty@example.com</strong> / <strong>faculty123</strong>
+    </p>
+    <p class="muted">
+        Demo faculty login: <strong>demo.faculty@example.com</strong> / <strong>demo123</strong>
+    </p>
+</section>
+{% endblock %}

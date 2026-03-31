@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Home | Face Recognition Gate Pass System{% endblock %}
+
+{% block content %}
+<section class="card hero">
+    <span class="status-pill">Auto Approval Workflow</span>
+    <h1>Face Recognition Gate Pass System</h1>
+    <p class="subtitle">
+        This system captures faces at the gate, matches them with registered
+        students, and directly approves the gatepass when the face is verified.
+        After approval, the system saves the entry or exit into the attendance database.
+    </p>
+    <p class="subtitle">
+        Faculty members log in with email and password to register students and
+        view the protected dashboard with daily attendance statistics.
+    </p>
+    <div class="action-row">
+        <a class="button" href="{{ url_for('camera') }}">Start Camera</a>
+        <a class="button secondary" href="{{ url_for('faculty_login', next=url_for('dashboard')) }}">Faculty Dashboard</a>
+    </div>
+</section>
+
+<section class="summary-grid">
+    <article class="summary-card">
+        <span class="summary-label">Capture</span>
+        <strong class="summary-value" style="font-size: 1.4rem;">Scan</strong>
+        <p class="muted">Students use the browser camera to scan their face at the gate in real time.</p>
+    </article>
+    <article class="summary-card">
+        <span class="summary-label">Faculty Role</span>
+        <strong class="summary-value" style="font-size: 1.4rem;">Manage</strong>
+        <p class="muted">Faculty login protects the dashboard and gives authorized staff access to student registration.</p>
+    </article>
+    <article class="summary-card">
+        <span class="summary-label">Attendance Flow</span>
+        <strong class="summary-value" style="font-size: 1.4rem;">Approve</strong>
+        <p class="muted">When the face matches, the system shows the student information, approves the gatepass, and records entry or exit instantly.</p>
+    </article>
+</section>
+{% endblock %}

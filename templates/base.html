@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Face Recognition Gate Pass System{% endblock %}</title>
+    <style>
+        :root {
+            --bg: #f4efe6;
+            --panel: #fffdf8;
+            --panel-strong: #f9f1e4;
+            --text: #1f2933;
+            --muted: #5b6875;
+            --primary: #0f766e;
+            --primary-dark: #115e59;
+            --accent: #c2410c;
+            --border: #dfd3c3;
+            --success: #166534;
+            --error: #b91c1c;
+            --shadow: 0 18px 45px rgba(31, 41, 51, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top left, rgba(194, 65, 12, 0.14), transparent 28%),
+                radial-gradient(circle at top right, rgba(15, 118, 110, 0.16), transparent 24%),
+                linear-gradient(180deg, #f8f3ec 0%, var(--bg) 100%);
+            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+        }
+
+        a {
+            color: var(--primary-dark);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .shell {
+            width: min(1180px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 24px 0 48px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 28px;
+            padding: 18px 22px;
+            background: rgba(255, 253, 248, 0.92);
+            border: 1px solid rgba(223, 211, 195, 0.9);
+            border-radius: 22px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(8px);
+        }
+
+        .brand {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .nav-links a {
+            padding: 10px 14px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            background: transparent;
+            transition: 0.2s ease;
+        }
+
+        .nav-links a:hover {
+            text-decoration: none;
+            border-color: var(--border);
+            background: rgba(15, 118, 110, 0.08);
+        }
+
+        .user-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            background: var(--panel-strong);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .layout {
+            display: grid;
+            gap: 20px;
+        }
+
+        .card {
+            background: rgba(255, 253, 248, 0.92);
+            border: 1px solid rgba(223, 211, 195, 0.92);
+            border-radius: 28px;
+            padding: 28px;
+            box-shadow: var(--shadow);
+        }
+
+        .hero {
+            display: grid;
+            gap: 16px;
+            padding: 34px;
+        }
+
+        .hero h1,
+        .page-title {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(2rem, 4vw, 3.2rem);
+            line-height: 1.1;
+        }
+
+        .subtitle,
+        .muted {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .action-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .button,
+        button,
+        input[type="submit"] {
+            appearance: none;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--primary) 0%, #14857a 100%);
+            color: #fff;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.98rem;
+            font-weight: 700;
+            min-height: 46px;
+            padding: 0 18px;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+            box-shadow: 0 10px 20px rgba(15, 118, 110, 0.18);
+        }
+
+        .button:hover,
+        button:hover,
+        input[type="submit"]:hover {
+            opacity: 0.96;
+            transform: translateY(-1px);
+            text-decoration: none;
+        }
+
+        .button.secondary,
+        .secondary {
+            background: linear-gradient(135deg, #ea580c 0%, var(--accent) 100%);
+            box-shadow: 0 10px 20px rgba(194, 65, 12, 0.18);
+        }
+
+        form {
+            display: grid;
+            gap: 16px;
+        }
+
+        .form-grid {
+            display: grid;
+            gap: 16px;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        }
+
+        .field {
+            display: grid;
+            gap: 8px;
+        }
+
+        .field label {
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .field input,
+        .field textarea {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: #fff;
+            color: var(--text);
+            font: inherit;
+        }
+
+        .field textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .flash-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 20px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .flash {
+            padding: 14px 16px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            background: var(--panel-strong);
+        }
+
+        .flash.success {
+            color: var(--success);
+            border-color: rgba(22, 101, 52, 0.2);
+            background: rgba(22, 101, 52, 0.08);
+        }
+
+        .flash.error {
+            color: var(--error);
+            border-color: rgba(185, 28, 28, 0.18);
+            background: rgba(185, 28, 28, 0.08);
+        }
+
+        .summary-grid {
+            display: grid;
+            gap: 16px;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        }
+
+        .summary-card {
+            padding: 22px;
+            border-radius: 22px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(249, 241, 228, 0.96));
+            border: 1px solid var(--border);
+        }
+
+        .summary-label {
+            display: block;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .summary-value {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.85);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(223, 211, 195, 0.8);
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background: rgba(249, 241, 228, 0.9);
+            font-size: 0.95rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .preview-image {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            background: #fff;
+        }
+
+        .media-card {
+            display: grid;
+            gap: 16px;
+        }
+
+        video {
+            width: min(100%, 640px);
+            border-radius: 26px;
+            border: 1px solid var(--border);
+            background: #111827;
+            box-shadow: var(--shadow);
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 7px 12px;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            background: rgba(15, 118, 110, 0.1);
+            color: var(--primary-dark);
+        }
+
+        .status-pill.pending {
+            background: rgba(194, 65, 12, 0.14);
+            color: var(--accent);
+        }
+
+        .status-pill.error,
+        .status-pill.rejected,
+        .status-pill.fail {
+            background: rgba(185, 28, 28, 0.12);
+            color: var(--error);
+        }
+
+        .split-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        @media (max-width: 720px) {
+            .topbar {
+                padding: 18px;
+            }
+
+            .card,
+            .hero {
+                padding: 22px;
+            }
+
+            th,
+            td {
+                padding: 12px;
+            }
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="shell">
+        <header class="topbar">
+            <div class="brand">Face Recognition Gate Pass System</div>
+            <nav class="nav-links">
+                <a href="{{ url_for('home') }}">Home</a>
+                <a href="{{ url_for('camera') }}">Camera</a>
+                {% if faculty_logged_in %}
+                <a href="{{ url_for('register') }}">Register Student</a>
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('faculty_logout') }}">Faculty Logout</a>
+                {% else %}
+                <a href="{{ url_for('faculty_login') }}">Faculty Login</a>
+                {% endif %}
+            </nav>
+        </header>
+
+        {% if faculty_logged_in %}
+        <div class="user-badge">Faculty Logged In: {{ faculty_name }} ({{ faculty_email }})</div>
+        {% endif %}
+
+        <main class="layout" style="margin-top: 18px;">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <ul class="flash-list">
+                {% for category, message in messages %}
+                <li class="flash {{ category }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>
